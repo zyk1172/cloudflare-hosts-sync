@@ -1,10 +1,10 @@
 # domain	ip	group	delay_ms	speed_mb_s	loss_percent	colo	verified_at	http_code	status	follow_target
 api.m-team.cc	172.64.145.56	latency	90.51	0	0	N/A	2026-12-08T16:16:48.36760147+08:00	200	VERIFIED	
 h5.m-team.cc	172.64.145.56	follow	90.51	0	0	N/A	-	-	FOLLOWED	kp.m-team.cc
-hdtime.org	172.64.146.26	latency	90.35	0	0	N/A	2026-12-08T15:30:56.945678126+08:00	-	VERIFIED	
+hdtime.org	172.64.145.56	latency	90.51	0	0	N/A	2026-12-08T16:18:37.06748754+08:00	200	VERIFIED	
 kp.m-team.cc	172.64.145.56	latency	90.51	0	0	N/A	2026-12-08T16:16:48.367597988+08:00	200	VERIFIED	
 ob.m-team.cc	172.64.145.56	follow	90.51	0	0	N/A	-	-	FOLLOWED	kp.m-team.cc
-pt.xingyungept.org	172.64.146.26	latency	90.35	0	0	N/A	2026-12-08T15:30:56.94567534+08:00	-	VERIFIED	
+pt.xingyungept.org	172.64.145.56	latency	90.51	0	0	N/A	2026-12-08T16:18:37.067484049+08:00	200	VERIFIED	
 ptcafe.club	162.159.27.125	latency	89.07	0	0	N/A	2026-12-08T16:02:48.386748879+08:00	200	VERIFIED	
 ptzone.xyz	172.64.146.26	latency	90.35	0	0	N/A	2026-12-08T15:30:56.945680725+08:00	200	VERIFIED	
 static.m-team.cc	172.64.145.56	follow	90.51	0	0	N/A	-	-	FOLLOWED	api.m-team.cc
