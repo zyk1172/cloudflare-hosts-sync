@@ -1,17 +1,17 @@
 # domain	ip	group	delay_ms	speed_mb_s	loss_percent	colo	verified_at	http_code	status	follow_target
-api.m-team.cc	104.18.35.160	latency	89.81	53.35	0	SIN	2026-12-12T10:29:14.240369188+08:00	-	VERIFIED	
+api.m-team.cc	104.18.36.32	latency	89.89	53.68	0	SIN	2026-12-12T11:08:26.013506529+08:00	200	VERIFIED	
 h5.m-team.cc	104.18.35.160	follow	89.81	53.35	0	SIN	-	-	FOLLOWED	kp.m-team.cc
 hdtime.org	104.18.35.160	latency	89.81	53.35	0	SIN	2026-12-12T10:29:14.240365707+08:00	-	VERIFIED	
 kp.m-team.cc	104.18.35.160	latency	89.81	53.35	0	SIN	2026-12-12T10:29:14.240368355+08:00	-	VERIFIED	
 ob.m-team.cc	104.18.35.160	follow	89.81	53.35	0	SIN	-	-	FOLLOWED	kp.m-team.cc
-pt.xingyungept.org	104.18.35.160	latency	89.81	53.35	0	SIN	2026-12-12T10:29:14.240363727+08:00	-	VERIFIED	
+pt.xingyungept.org	104.18.36.32	latency	89.89	53.68	0	SIN	2026-12-12T11:08:26.013502775+08:00	200	VERIFIED	
 ptcafe.club	172.64.40.113	latency	89.17	0	0	N/A	2026-12-12T11:01:09.313675692+08:00	200	VERIFIED	
 ptzone.xyz	104.18.35.160	latency	89.81	53.35	0	SIN	2026-12-12T10:29:14.240367438+08:00	200	VERIFIED	
-static.m-team.cc	104.18.35.160	follow	89.81	53.35	0	SIN	-	-	FOLLOWED	api.m-team.cc
+static.m-team.cc	104.18.36.32	follow	89.89	53.68	0	SIN	-	-	FOLLOWED	api.m-team.cc
 tracker.hdtime.org	104.18.35.160	latency	89.81	53.35	0	SIN	2026-12-12T10:29:14.240364601+08:00	200	VERIFIED	
 tracker.m-team.cc	104.18.35.160	follow	89.81	53.35	0	SIN	-	-	FOLLOWED	kp.m-team.cc
 tracker.m-team.io	104.18.35.160	follow	89.81	53.35	0	SIN	-	-	FOLLOWED	kp.m-team.cc
 tracker.ptcafe.club	172.64.40.113	latency	89.17	0	0	N/A	2026-12-12T11:01:09.3136741+08:00	200	VERIFIED	
-tracker.xingyungept.org	104.18.35.160	latency	89.81	53.35	0	SIN	2026-12-12T10:29:14.240361636+08:00	200	VERIFIED	
+tracker.xingyungept.org	104.18.36.32	latency	89.89	53.68	0	SIN	2026-12-12T11:08:26.013501629+08:00	200	VERIFIED	
 www.pttime.org	172.64.40.113	latency	89.17	0	0	N/A	2026-12-12T11:01:09.313685546+08:00	200	VERIFIED	
 zp.m-team.io	104.18.35.160	follow	89.81	53.35	0	SIN	-	-	FOLLOWED	kp.m-team.cc
