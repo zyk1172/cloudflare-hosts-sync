@@ -12,6 +12,6 @@ tracker.hdtime.org	172.64.157.73	latency	90.07	35.6	0	SIN	2026-12-13T17:29:34.24
 tracker.m-team.cc	172.64.157.85	follow	90.32	0	0	N/A	-	-	FOLLOWED	kp.m-team.cc
 tracker.m-team.io	172.64.157.85	follow	90.32	0	0	N/A	-	-	FOLLOWED	kp.m-team.cc
 tracker.ptcafe.club	162.159.58.55	latency	88.72	27.39	0	SIN	2026-12-13T19:32:24.534267752+08:00	200	VERIFIED	
-tracker.xingyungept.org	172.64.157.73	latency	90.07	35.6	0	SIN	2026-12-13T17:29:34.247668845+08:00	200	VERIFIED	
+tracker.xingyungept.org	172.64.157.85	latency	90.32	0	0	N/A	2026-12-13T19:51:52.051109661+08:00	200	VERIFIED	
 www.pttime.org	162.159.58.55	latency	88.72	27.39	0	SIN	2026-12-13T19:32:24.535568732+08:00	200	VERIFIED	
 zp.m-team.io	172.64.157.85	follow	90.32	0	0	N/A	-	-	FOLLOWED	kp.m-team.cc
