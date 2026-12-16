@@ -1,17 +1,17 @@
 # domain	ip	group	delay_ms	speed_mb_s	loss_percent	colo	verified_at	http_code	status	follow_target
 api.m-team.cc	104.18.35.158	latency	90.01	30.96	0	SIN	2026-12-16T09:10:41.95517904+08:00	-	VERIFIED	
-h5.m-team.cc	104.18.35.158	follow	90.01	30.96	0	SIN	-	-	FOLLOWED	kp.m-team.cc
-hdtime.org	104.18.35.158	latency	90.01	30.96	0	SIN	2026-12-16T09:10:41.955177414+08:00	-	VERIFIED	
-kp.m-team.cc	104.18.35.158	latency	90.01	30.96	0	SIN	2026-12-16T09:10:41.955171578+08:00	-	VERIFIED	
-ob.m-team.cc	104.18.35.158	follow	90.01	30.96	0	SIN	-	-	FOLLOWED	kp.m-team.cc
-pt.xingyungept.org	104.18.35.158	latency	90.01	30.96	0	SIN	2026-12-16T09:10:41.955176361+08:00	-	VERIFIED	
+h5.m-team.cc	172.64.152.49	follow	90.1	34.19	0	SIN	-	-	FOLLOWED	kp.m-team.cc
+hdtime.org	172.64.152.49	latency	90.1	34.19	0	SIN	2026-12-16T09:57:19.990095901+08:00	200	VERIFIED	
+kp.m-team.cc	172.64.152.49	latency	90.1	34.19	0	SIN	2026-12-16T09:57:19.990081419+08:00	200	VERIFIED	
+ob.m-team.cc	172.64.152.49	follow	90.1	34.19	0	SIN	-	-	FOLLOWED	kp.m-team.cc
+pt.xingyungept.org	172.64.152.49	latency	90.1	34.19	0	SIN	2026-12-16T09:57:19.990097068+08:00	200	VERIFIED	
 ptcafe.club	162.159.42.239	latency	89.67	34.23	0	SIN	2026-12-16T09:52:30.9080838+08:00	200	VERIFIED	
 ptzone.xyz	104.18.35.158	latency	90.01	30.96	0	SIN	2026-12-16T09:10:41.955180946+08:00	200	VERIFIED	
 static.m-team.cc	104.18.35.158	follow	90.01	30.96	0	SIN	-	-	FOLLOWED	api.m-team.cc
 tracker.hdtime.org	104.18.35.158	latency	90.01	30.96	0	SIN	2026-12-16T09:10:41.955178205+08:00	200	VERIFIED	
-tracker.m-team.cc	104.18.35.158	follow	90.01	30.96	0	SIN	-	-	FOLLOWED	kp.m-team.cc
-tracker.m-team.io	104.18.35.158	follow	90.01	30.96	0	SIN	-	-	FOLLOWED	kp.m-team.cc
+tracker.m-team.cc	172.64.152.49	follow	90.1	34.19	0	SIN	-	-	FOLLOWED	kp.m-team.cc
+tracker.m-team.io	172.64.152.49	follow	90.1	34.19	0	SIN	-	-	FOLLOWED	kp.m-team.cc
 tracker.ptcafe.club	162.159.42.239	latency	89.67	34.23	0	SIN	2026-12-16T09:52:30.908082375+08:00	200	VERIFIED	
 tracker.xingyungept.org	104.18.35.158	latency	90.01	30.96	0	SIN	2026-12-16T09:10:41.955175431+08:00	200	VERIFIED	
 www.pttime.org	162.159.27.139	latency	89.87	31.41	0	SIN	2026-12-16T09:42:35.138549532+08:00	200	VERIFIED	
-zp.m-team.io	104.18.35.158	follow	90.01	30.96	0	SIN	-	-	FOLLOWED	kp.m-team.cc
+zp.m-team.io	172.64.152.49	follow	90.1	34.19	0	SIN	-	-	FOLLOWED	kp.m-team.cc
