@@ -2,13 +2,13 @@
   "bandwidth_count": 0,
   "domain_count": 16,
   "follow_count": 6,
-  "generated_at": "2026-12-16T12:03:44+08:00",
+  "generated_at": "2026-12-16T13:54:16+08:00",
   "last_refresh": "2026-12-15T17:48:06+08:00",
-  "last_run": "2026-12-16T12:01:59+08:00",
+  "last_run": "2026-12-16T13:52:59+08:00",
   "latency_count": 10,
   "map_file": "hosts-map.tsv",
   "normal_count": 0,
   "schema": 4,
-  "signature": "d8a33238e1056a9ad598c05cdcf4790d985f244ac214803d58b4b1a6e6fc7fc2",
+  "signature": "fbaba15d7a205cdcbafda8ba99a0e943b1f7dd19786ad0a686221777d9cab679",
   "source": "CFHost"
 }
