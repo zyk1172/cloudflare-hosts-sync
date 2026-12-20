@@ -1,17 +1,17 @@
 # domain	ip	group	delay_ms	speed_mb_s	loss_percent	colo	verified_at	http_code	status	follow_target
-api.m-team.cc	172.67.212.106	latency	-	-	-	-	2026-12-21T07:18:27.308963866+08:00	200	VERIFIED	
+api.m-team.cc	172.67.212.106	latency	-	-	-	-	2026-12-21T07:49:10.852924957+08:00	200	VERIFIED	
 h5.m-team.cc	172.67.148.84	follow	-	-	-	-	-	-	FOLLOWED	kp.m-team.cc
-hdtime.org	172.67.148.84	latency	-	-	-	-	2026-12-21T07:18:27.308963118+08:00	200	VERIFIED	
-kp.m-team.cc	172.67.148.84	latency	-	-	-	-	2026-12-21T07:18:27.30895821+08:00	200	VERIFIED	
+hdtime.org	172.67.148.84	latency	-	-	-	-	2026-12-21T07:49:10.852923142+08:00	200	VERIFIED	
+kp.m-team.cc	172.67.148.84	latency	-	-	-	-	2026-12-21T07:49:10.852917444+08:00	200	VERIFIED	
 ob.m-team.cc	172.67.148.84	follow	-	-	-	-	-	-	FOLLOWED	kp.m-team.cc
-pt.xingyungept.org	172.67.148.84	latency	-	-	-	-	2026-12-21T07:18:27.308961196+08:00	200	VERIFIED	
-ptcafe.club	162.159.2.196	latency	-	-	-	-	2026-12-21T07:18:27.308959316+08:00	200	VERIFIED	
-ptzone.xyz	172.67.148.84	latency	-	-	-	-	2026-12-21T07:18:27.308965389+08:00	200	VERIFIED	
+pt.xingyungept.org	172.67.148.84	latency	-	-	-	-	2026-12-21T07:49:10.852922208+08:00	200	VERIFIED	
+ptcafe.club	162.159.43.155	latency	87.88	37.02	0	SIN	2026-12-21T07:49:10.852918922+08:00	200	VERIFIED	
+ptzone.xyz	172.67.148.84	latency	-	-	-	-	2026-12-21T07:49:10.852925706+08:00	200	VERIFIED	
 static.m-team.cc	172.67.212.106	follow	-	-	-	-	-	-	FOLLOWED	api.m-team.cc
-tracker.hdtime.org	172.67.148.84	latency	-	-	-	-	2026-12-21T07:18:27.308962213+08:00	200	VERIFIED	
+tracker.hdtime.org	172.67.148.84	latency	-	-	-	-	2026-12-21T07:49:10.852924042+08:00	200	VERIFIED	
 tracker.m-team.cc	172.67.148.84	follow	-	-	-	-	-	-	FOLLOWED	kp.m-team.cc
 tracker.m-team.io	172.67.148.84	follow	-	-	-	-	-	-	FOLLOWED	kp.m-team.cc
-tracker.ptcafe.club	162.159.2.196	latency	-	-	-	-	2026-12-21T07:18:27.308956795+08:00	200	VERIFIED	
-tracker.xingyungept.org	172.67.148.84	latency	-	-	-	-	2026-12-21T07:18:27.308960295+08:00	200	VERIFIED	
-www.pttime.org	162.159.2.196	latency	-	-	-	-	2026-12-21T07:18:27.308964625+08:00	200	VERIFIED	
+tracker.ptcafe.club	162.159.43.155	latency	87.88	37.02	0	SIN	2026-12-21T07:49:10.852921317+08:00	200	VERIFIED	
+tracker.xingyungept.org	172.67.148.84	latency	-	-	-	-	2026-12-21T07:49:10.852920273+08:00	200	VERIFIED	
+www.pttime.org	162.159.43.155	latency	87.88	37.02	0	SIN	2026-12-21T07:49:10.852926623+08:00	200	VERIFIED	
 zp.m-team.io	172.67.148.84	follow	-	-	-	-	-	-	FOLLOWED	kp.m-team.cc
