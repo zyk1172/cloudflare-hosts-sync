@@ -126,7 +126,13 @@ function Test-ValidIp {
 function Get-MapRecords {
     param([Parameter(Mandatory = $true)][string]$MapText)
 
+    # 支持 schema 3/4 的记录类别：
+    #   latency / bandwidth + VERIFIED | RETAINED -> 采用自身 IP，本机继续 HTTPS 验证
+    #   normal + SELECTED                          -> 采用自身 IP，跳过本机 HTTPS 二次验证
+    #   follow + FOLLOWED + follow_target          -> 采用 follow_target 的 IP（目标须为被采用的非 follow 记录）
+    # 同一域名只取第一条；任何非法/不受支持的记录都会让整份文件被拒绝。
     $records = New-Object 'System.Collections.Generic.List[object]'
+    $direct = @{}
     $seen = @{}
     $invalid = $false
     foreach ($line in ($MapText -split "`r?`n")) {
@@ -143,14 +149,16 @@ function Get-MapRecords {
         $ip = $fields[1].Trim()
         $group = $fields[2].Trim()
         $status = $fields[9].Trim()
-        $statusValid = if ($group -eq 'normal') {
-            $status -eq 'SELECTED'
-        } else {
-            $status -in @('VERIFIED', 'RETAINED')
+        $followTarget = if ($fields.Count -ge 11) { $fields[10].Trim().ToLowerInvariant() } else { '' }
+        $statusValid = switch ($group) {
+            'normal' { $status -eq 'SELECTED' }
+            'latency' { $status -in @('VERIFIED', 'RETAINED') }
+            'bandwidth' { $status -in @('VERIFIED', 'RETAINED') }
+            'follow' { $status -eq 'FOLLOWED' -and $fields.Count -ge 11 -and (Test-ExactDomain $followTarget) }
+            default { $false }
         }
         if (-not (Test-ExactDomain $domain) -or
             -not (Test-ValidIp $ip) -or
-            $group -notin @('latency', 'bandwidth', 'normal') -or
             -not $statusValid) {
             $invalid = $true
             continue
@@ -159,10 +167,14 @@ function Get-MapRecords {
             continue
         }
         $seen[$domain] = $true
+        if ($group -ne 'follow') {
+            $direct[$domain] = $ip
+        }
         $records.Add([pscustomobject]@{
             Domain = $domain
             Ip = $ip
             Group = $group
+            FollowTarget = $followTarget
             Delay = $fields[3].Trim()
             Speed = $fields[4].Trim()
             Loss = $fields[5].Trim()
@@ -175,7 +187,24 @@ function Get-MapRecords {
     if ($invalid) {
         throw 'hosts-map.tsv contains an invalid or unsupported record.'
     }
-    return @($records | Sort-Object Domain)
+
+    $accepted = New-Object 'System.Collections.Generic.List[object]'
+    $followSkipped = New-Object 'System.Collections.Generic.List[object]'
+    foreach ($record in $records) {
+        if ($record.Group -eq 'follow') {
+            if ($direct.ContainsKey($record.FollowTarget)) {
+                $record.Ip = $direct[$record.FollowTarget]
+            } else {
+                $followSkipped.Add([pscustomobject]@{ Domain = $record.Domain; Target = $record.FollowTarget })
+                continue
+            }
+        }
+        $accepted.Add($record)
+    }
+    return [pscustomobject]@{
+        Records = @($accepted.ToArray() | Sort-Object Domain)
+        FollowSkipped = $followSkipped.ToArray()
+    }
 }
 
 function Test-MapRecord {
@@ -227,7 +256,10 @@ try {
     $mapText = Get-RemoteText -RelativePath 'hosts-map.tsv'
     $statusText = $null
     try { $statusText = Get-RemoteText -RelativePath 'status.json' } catch { $statusText = $null }
-    $records = Get-MapRecords -MapText $mapText
+    $mapResult = Get-MapRecords -MapText $mapText
+    $records = $mapResult.Records
+    $followSkipped = $mapResult.FollowSkipped
+    $followSkippedCount = $followSkipped.Count
     $explicitEmpty = $false
     if ($statusText) {
         try {
@@ -267,6 +299,9 @@ try {
 
     $blockLines = New-Object 'System.Collections.Generic.List[string]'
     $verificationLines = New-Object 'System.Collections.Generic.List[string]'
+    foreach ($skipped in $followSkipped) {
+        $verificationLines.Add("FOLLOW_SKIP $($skipped.Domain) -> $($skipped.Target) (target not accepted)")
+    }
     $passed = 0
     $rejected = 0
     $normalSkipped = 0
@@ -366,14 +401,15 @@ try {
 
     Write-Output "GitHub source: $RawBaseUrl/hosts-map.tsv"
     Write-Output "Accepted mappings: $($blockLines.Count)"
+    Write-Output "Follow mappings skipped: $followSkippedCount"
     if ($explicitEmpty) {
         Write-Output 'Remote map state: explicit empty mapping set (schema >= 2)'
     }
     Write-Output "Local Windows Marker: $(@($currentLines | Where-Object { $_ -ceq $BeginMarker }).Count)"
     Write-Output "Legacy PT Marker: $(@($currentLines | Where-Object { $_ -ceq $LegacyBeginMarker }).Count)"
     if ($Mode -ne 'status' -and $VerifyBeforeApply) {
-        Write-Output "HTTPS verification: passed=$passed rejected=$rejected normal_skipped=$normalSkipped reject_http_codes=$($RejectHttpCodes -join ',')"
-        if ($Mode -eq 'dry-run' -or $rejected -gt 0) {
+        Write-Output "HTTPS verification: passed=$passed rejected=$rejected normal_skipped=$normalSkipped follow_skipped=$followSkippedCount reject_http_codes=$($RejectHttpCodes -join ',')"
+        if ($Mode -eq 'dry-run' -or $rejected -gt 0 -or $followSkippedCount -gt 0) {
             $verificationLines | ForEach-Object { Write-Output $_ }
         }
     }

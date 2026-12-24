@@ -189,16 +189,21 @@ $env:CLOUDFLARE_HOSTS_REJECT_HTTP_CODES = '000,403'
 `hosts-map.tsv` 的列为：
 
 ```text
-domain  ip  group  delay_ms  speed_mb_s  loss_percent  colo  verified_at  http_code  status
+domain  ip  group  delay_ms  speed_mb_s  loss_percent  colo  verified_at  http_code  status  follow_target
 ```
 
-schema 3 支持三种策略类别：
+`follow_target` 只在 `follow` 组出现；非 `follow` 行可以没有该列（或为空）。
+
+schema 3/4 支持四种策略类别：
 
 - `latency`：状态为 `VERIFIED` / `RETAINED`，客户端继续执行本地 HTTPS 验证。
 - `bandwidth`：状态为 `VERIFIED` / `RETAINED`，客户端继续执行本地 HTTPS 验证。
 - `normal`：状态必须为 `SELECTED`，表示 NAS 已按 CFST 最低延迟直接选中；Mac / Windows 客户端跳过域名 HTTPS 二次验证并直接写入 Hosts。
+- `follow`：状态必须为 `FOLLOWED`，且第 11 列 `follow_target` 必须是合法域名。该域名采用 `follow_target` 的 IP；目标必须是一条被采用的非 `follow` 记录，否则跳过该条（在摘要的 `Follow mappings skipped` 与日志 `FOLLOW_SKIP` 中体现），不影响其余映射。Mac / Windows 客户端仍会把解析后的 IP 当作普通映射做逐域名 HTTPS 验证。
 
-`RETAINED` 表示 NAS 本轮没有可靠的新候选，继续沿用上一次已应用映射。通配符、协议、路径、端口、空格和重复域名都会被拒绝。
+`RETAINED` 表示 NAS 本轮没有可靠的新候选，继续沿用上一次已应用映射。通配符、协议、路径、端口、空格和重复域名都会被拒绝（同一域名保留首条）。
+
+Quantumult X 端使用 [`quantumult-x/cfhost-qx.js`](quantumult-x/README.md) 任务脚本订阅，语义与 Mac / Windows 客户端一致。
 
 
 ## CFHost schema 2 空映射

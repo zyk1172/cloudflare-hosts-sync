@@ -135,6 +135,7 @@ VERIFY_LOG="$TMP_DIR/verify.log"
 EXPECTED_FILE="$TMP_DIR/hosts.expected"
 MAP_FILE="$TMP_DIR/hosts-map.tsv"
 STATUS_FILE="$TMP_DIR/status.json"
+FOLLOW_SKIP_FILE="$TMP_DIR/follow.skipped"
 
 fetch_repo_file() {
     fetch_path=$1
@@ -176,8 +177,11 @@ fi
 
 # latency / bandwidth 接受 VERIFIED 或 RETAINED；normal 接受 SELECTED。
 # normal 表示由 CFST 直接按延迟选中，按策略定义不做本机 HTTPS 二次验证。
+# follow 接受 FOLLOWED，需要第 11 列 follow_target；该域名采用 follow_target 的 IP
+# （目标须是一条被采用的非 follow 记录），目标未被采用则跳过该条并记录 follow_skipped。
 # 域名必须是精确 FQDN，禁止协议、路径、端口、通配符和空格；同一域名只取第一条。
-if ! awk -F '\t' '
+: > "$FOLLOW_SKIP_FILE"
+if ! awk -F '\t' -v skipfile="$FOLLOW_SKIP_FILE" '
     function valid_domain(d) {
         return d ~ /^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$/
     }
@@ -191,19 +195,50 @@ if ! awk -F '\t' '
     }
     /^[[:space:]]*#/ || NF == 0 { next }
     {
-        if (NF < 10 || !valid_domain($1) || !valid_ip($2) ||
-            ($3 != "latency" && $3 != "bandwidth" && $3 != "normal") ||
-            (($3 == "normal" && $10 != "SELECTED") ||
-             ($3 != "normal" && $10 != "VERIFIED" && $10 != "RETAINED"))) {
+        if (NF < 10 || !valid_domain($1) || !valid_ip($2)) {
             invalid=1
             next
         }
-        if (!seen[$1]++) print $1 "\t" $2 "\t" $3 "\t" $4 "\t" $5 "\t" $6 "\t" $7 "\t" $8 "\t" $9 "\t" $10
+        group=$3
+        status=$10
+        if (group == "normal") {
+            if (status != "SELECTED") { invalid=1; next }
+        } else if (group == "latency" || group == "bandwidth") {
+            if (status != "VERIFIED" && status != "RETAINED") { invalid=1; next }
+        } else if (group == "follow") {
+            if (NF < 11 || status != "FOLLOWED" || !valid_domain($11)) { invalid=1; next }
+        } else {
+            invalid=1
+            next
+        }
+        if (seen[$1]++) next
+        count++
+        domain[count]=$1
+        ip[count]=$2
+        grp[count]=group
+        st[count]=status
+        for (i=4; i<=9; i++) field[i,count]=$i
+        if (group == "follow") target[count]=$11
+        else direct[$1]=$2
     }
-    END { if (invalid) exit 2 }
+    END {
+        if (invalid) exit 2
+        for (i=1; i<=count; i++) {
+            outip=ip[i]
+            if (grp[i] == "follow") {
+                if (!(target[i] in direct)) {
+                    print domain[i] "\t" target[i] > skipfile
+                    continue
+                }
+                outip=direct[target[i]]
+            }
+            print domain[i] "\t" outip "\t" grp[i] "\t" field[4,i] "\t" field[5,i] "\t" field[6,i] "\t" field[7,i] "\t" field[8,i] "\t" field[9,i] "\t" st[i]
+        }
+    }
 ' "$MAP_FILE" > "$MAP_RECORDS_FILE"; then
     die "hosts-map.tsv contains an invalid or unsupported record"
 fi
+FOLLOW_SKIPPED_COUNT=$(wc -l < "$FOLLOW_SKIP_FILE" | tr -d ' ')
 
 LC_ALL=C sort -k1,1 "$MAP_RECORDS_FILE" > "$SORTED_RECORDS_FILE" || die 'cannot sort mappings'
 
@@ -280,6 +315,11 @@ else
     done < "$SORTED_RECORDS_FILE"
 fi
 
+while IFS="$(printf '\t')" read -r skip_domain skip_target; do
+    [ -n "$skip_domain" ] || continue
+    printf 'FOLLOW_SKIP %s -> %s (target not accepted)\n' "$skip_domain" "$skip_target" >> "$VERIFY_LOG"
+done < "$FOLLOW_SKIP_FILE"
+
 LC_ALL=C sort -k2,2 "$BLOCK_FILE" -o "$BLOCK_FILE" || die 'cannot sort verified mappings'
 
 if [ ! -s "$BLOCK_FILE" ] && [ "$REMOTE_EXPLICIT_EMPTY" -ne 1 ]; then
@@ -341,14 +381,15 @@ fi
 
 printf 'GitHub source: %s\n' "$RAW_BASE_URL/hosts-map.tsv"
 printf 'Accepted mappings: %s\n' "$(wc -l < "$BLOCK_FILE" | tr -d ' ')"
+printf 'Follow mappings skipped: %s\n' "$FOLLOW_SKIPPED_COUNT"
 if [ "$REMOTE_EXPLICIT_EMPTY" -eq 1 ]; then
     printf 'Remote map state: explicit empty mapping set (schema >= 2)\n'
 fi
 printf 'Local Hosts Marker: %s\n' "$(grep -F -c "$BEGIN_MARKER" "$HOSTS_FILE" || true)"
 printf 'Legacy PT Marker: %s\n' "$(grep -F -c "$LEGACY_BEGIN_MARKER" "$HOSTS_FILE" || true)"
 if [ "$MODE" != status ] && [ "$VERIFY_BEFORE_APPLY" = true ]; then
-    printf 'HTTPS verification: passed=%s rejected=%s normal_skipped=%s reject_http_codes=%s\n' "$verified_count" "$rejected_count" "$normal_count" "$REJECT_HTTP_CODES"
-    if [ "$MODE" = dry-run ] || [ "$rejected_count" -gt 0 ]; then
+    printf 'HTTPS verification: passed=%s rejected=%s normal_skipped=%s follow_skipped=%s reject_http_codes=%s\n' "$verified_count" "$rejected_count" "$normal_count" "$FOLLOW_SKIPPED_COUNT" "$REJECT_HTTP_CODES"
+    if [ "$MODE" = dry-run ] || [ "$rejected_count" -gt 0 ] || [ "$FOLLOW_SKIPPED_COUNT" -gt 0 ]; then
         cat "$VERIFY_LOG"
     fi
 fi

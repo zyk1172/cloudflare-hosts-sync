@@ -55,3 +55,55 @@ jobs:
           pwsh -NoProfile -File ./cloudflare-hosts-sync.ps1 -HostsFile "$tmp/hosts" -DryRun > "$tmp/windows.out"
           grep -F 'normal_skipped=1' "$tmp/windows.out"
           grep -F '104.16.0.1' "$tmp/windows.out"
+      - name: Smoke test schema-4 follow mapping
+        shell: bash
+        run: |
+          set -eu
+          tmp="$(mktemp -d)"
+          trap 'kill "$server_pid" 2>/dev/null || true; rm -rf "$tmp"' EXIT
+          printf '# domain\tip\tgroup\tdelay_ms\tspeed_mb_s\tloss_percent\tcolo\tverified_at\thttp_code\tstatus\tfollow_target\n' > "$tmp/hosts-map.tsv"
+          printf 'target.example.com\t104.16.0.1\tnormal\t10\t5\t0\tHKG\t2026-09-22T01:00:00+08:00\t-\tSELECTED\t\n' >> "$tmp/hosts-map.tsv"
+          printf 'child.example.com\t198.51.100.7\tfollow\t-\t-\t-\t-\t-\t-\tFOLLOWED\ttarget.example.com\n' >> "$tmp/hosts-map.tsv"
+          printf 'orphan.example.com\t198.51.100.8\tfollow\t-\t-\t-\t-\t-\t-\tFOLLOWED\tmissing.example.com\n' >> "$tmp/hosts-map.tsv"
+          printf '{"schema":4,"domain_count":3,"follow_count":2}\n' > "$tmp/status.json"
+          printf '127.0.0.1 localhost\n' > "$tmp/hosts"
+          mkdir -p "$tmp/temp"
+          python3 -m http.server 18081 --bind 127.0.0.1 --directory "$tmp" >"$tmp/http.log" 2>&1 &
+          server_pid=$!
+          sleep 1
+
+          CLOUDFLARE_HOSTS_FETCH_MODE=raw \
+          CLOUDFLARE_HOSTS_RAW_BASE_URL=http://127.0.0.1:18081 \
+          CLOUDFLARE_HOSTS_FILE="$tmp/hosts" \
+          CLOUDFLARE_HOSTS_VERIFY_BEFORE_APPLY=false \
+          sh ./mac-sync-hosts.sh --dry-run > "$tmp/mac.out"
+          grep -F 'Accepted mappings: 2' "$tmp/mac.out"
+          grep -F 'Follow mappings skipped: 1' "$tmp/mac.out"
+          grep -F $'104.16.0.1\tchild.example.com' "$tmp/mac.out"
+          if grep -F 'orphan.example.com' "$tmp/mac.out"; then exit 1; fi
+
+          TEMP="$tmp/temp" \
+          CLOUDFLARE_HOSTS_FETCH_MODE=raw \
+          CLOUDFLARE_HOSTS_RAW_BASE_URL=http://127.0.0.1:18081 \
+          pwsh -NoProfile -File ./cloudflare-hosts-sync.ps1 -HostsFile "$tmp/hosts" -DryRun -NoVerify > "$tmp/windows.out"
+          grep -F 'Accepted mappings: 2' "$tmp/windows.out"
+          grep -F 'Follow mappings skipped: 1' "$tmp/windows.out"
+          grep -F $'104.16.0.1\tchild.example.com' "$tmp/windows.out"
+          if grep -F 'orphan.example.com' "$tmp/windows.out"; then exit 1; fi
+
+          printf 'bad.example.com\t198.51.100.9\tfollow\t-\t-\t-\t-\t-\t-\tFOLLOWED\n' >> "$tmp/hosts-map.tsv"
+          if CLOUDFLARE_HOSTS_FETCH_MODE=raw \
+             CLOUDFLARE_HOSTS_RAW_BASE_URL=http://127.0.0.1:18081 \
+             CLOUDFLARE_HOSTS_FILE="$tmp/hosts" \
+             CLOUDFLARE_HOSTS_VERIFY_BEFORE_APPLY=false \
+             sh ./mac-sync-hosts.sh --dry-run > "$tmp/mac-bad.out" 2>&1; then
+            echo 'mac-sync-hosts.sh should reject malformed follow record'
+            exit 1
+          fi
+          if TEMP="$tmp/temp" \
+             CLOUDFLARE_HOSTS_FETCH_MODE=raw \
+             CLOUDFLARE_HOSTS_RAW_BASE_URL=http://127.0.0.1:18081 \
+             pwsh -NoProfile -File ./cloudflare-hosts-sync.ps1 -HostsFile "$tmp/hosts" -DryRun -NoVerify > "$tmp/windows-bad.out" 2>&1; then
+            echo 'cloudflare-hosts-sync.ps1 should reject malformed follow record'
+            exit 1
+          fi
